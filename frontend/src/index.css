@@ -28,6 +28,11 @@
     color: var(--color-zinc-900);
   }
 
+  /* Las pantallas entran desde 6px abajo; sin esto aparece un scroll mientras dura la animación. */
+  #root {
+    overflow-y: clip;
+  }
+
   :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
     outline: 2px solid var(--color-zinc-900);
     outline-offset: 2px;
