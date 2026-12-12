@@ -23,3 +23,10 @@ export function formatoHora(iso: string): string {
 export function fechaEnCancun(momento: Date): string {
   return fecha.format(momento);
 }
+
+const diaSemana = new Intl.DateTimeFormat("es-MX", { timeZone: ZONA_HORARIA, weekday: "long" });
+
+/** Día de la semana en Cancún: "jueves". */
+export function diaEnCancun(momento: Date): string {
+  return diaSemana.format(momento);
+}

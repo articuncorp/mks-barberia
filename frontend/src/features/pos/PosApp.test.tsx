@@ -69,5 +69,29 @@ test("el inicio muestra sus números y solo deja cobrar citas abiertas", async (
   expect(screen.queryByRole("button", { name: "Cobrar cita de Roberto Díaz" })).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: "Cobrar cita de Juan Pérez" }));
-  expect(screen.getByText("Cobrar a Juan Pérez")).toBeTruthy();
+  expect(screen.getByText("Registrar venta")).toBeTruthy();
+});
+
+test("cobrar una cita la guarda, la marca atendida y suma a sus números", async () => {
+  abrirTerminal();
+  await elegir(/Mateo/);
+  escribirPin("1234");
+  fireEvent.click(await screen.findByRole("button", { name: "Cobrar cita de Juan Pérez" }));
+
+  // Paquete VIP en fade ($280), ya marcado por la cita.
+  await screen.findByRole("button", { name: "Quitar Paquete VIP" });
+  fireEvent.click(screen.getByRole("button", { name: "$20" }));
+  fireEvent.click(screen.getByRole("button", { name: /Revisar resumen/ }));
+  expect(screen.getByText("$300")).toBeTruthy();
+  expect(screen.getByText("$140")).toBeTruthy();
+  expect(screen.getByText("14:30 · Juan Pérez")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar y guardar venta" }));
+  expect(await screen.findByText("Venta registrada con éxito")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Volver a la lista/ }));
+
+  await elegir(/Mateo/);
+  escribirPin("1234");
+  expect(await screen.findByText("$1,420")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Cobrar cita de Juan Pérez" })).toBeNull();
 });

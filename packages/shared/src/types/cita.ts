@@ -1,3 +1,5 @@
+import type { EstiloCorte } from "./catalogo";
+
 export type EstadoCita = "pendiente" | "confirmada" | "atendida" | "no_llego" | "cancelada";
 
 export interface Cita {
@@ -7,5 +9,8 @@ export interface Cita {
   clienteNombre: string;
   /** Lo que pidió, listo para mostrar. Ej. "Paquete VIP (Fade)". */
   resumen: string;
+  /** Lo que se agendó, para llenar el cobro. */
+  itemIds: string[];
+  estiloCorte: EstiloCorte;
   estado: EstadoCita;
 }
