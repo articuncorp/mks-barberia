@@ -1,7 +1,11 @@
+import { RouterProvider } from "react-router/dom";
+import { Providers } from "./providers";
+import { router } from "./router";
+
 export function App() {
   return (
-    <main className="grid min-h-screen place-items-center">
-      <h1 className="text-3xl font-bold">MKS Barbería</h1>
-    </main>
+    <Providers>
+      <RouterProvider router={router} />
+    </Providers>
   );
 }
