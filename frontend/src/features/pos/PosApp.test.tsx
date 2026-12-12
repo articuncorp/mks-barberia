@@ -30,7 +30,7 @@ test("con el PIN correcto entra y puede cerrar sesión", async () => {
   await elegir(/Mateo/);
   escribirPin("1234");
 
-  expect(await screen.findByText("Hola, Mateo")).toBeTruthy();
+  expect(await screen.findByText("Tu inicio")).toBeTruthy();
 
   fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
   expect(screen.getByText("¿Quién va a atender?")).toBeTruthy();
@@ -57,4 +57,17 @@ test("bloquea tras 5 fallos y la lista lo muestra", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Cambiar de barbero" }));
   expect(await screen.findByRole("button", { name: /PIN bloqueado.*Diego/ })).toBeTruthy();
+});
+
+test("el inicio muestra sus números y solo deja cobrar citas abiertas", async () => {
+  abrirTerminal();
+  await elegir(/Mateo/);
+  escribirPin("1234");
+
+  expect(await screen.findByText("$1,140")).toBeTruthy();
+  expect(screen.getByText("$2,350")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Cobrar cita de Roberto Díaz" })).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Cobrar cita de Juan Pérez" }));
+  expect(screen.getByText("Cobrar a Juan Pérez")).toBeTruthy();
 });

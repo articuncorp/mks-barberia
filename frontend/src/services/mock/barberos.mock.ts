@@ -12,7 +12,7 @@ const usuarios = [
   { id: "diego", nombre: "Diego", rol: "barbero", intentos: 0 },
 ] satisfies Array<Pick<Barbero, "id" | "nombre" | "rol"> & { intentos: number }>;
 
-const esperarRed = () => new Promise((resolve) => setTimeout(resolve, 400));
+export const esperarRed = () => new Promise((resolve) => setTimeout(resolve, 400));
 
 export async function obtenerBarberos(): Promise<Barbero[]> {
   await esperarRed();

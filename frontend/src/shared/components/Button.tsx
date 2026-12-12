@@ -29,7 +29,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border font-semibold whitespace-nowrap transition-all duration-200 ease-out enabled:active:scale-[0.98]",
+        "flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border font-semibold whitespace-nowrap transition duration-200 ease-out enabled:active:scale-[0.98]",
         VARIANTS[variant],
         SIZES[size],
         "disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-200 disabled:text-zinc-500",
