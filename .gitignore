@@ -14,5 +14,6 @@ coverage/
 Thumbs.db
 .claude/settings.local.json
 
-.claude/
+.claude/*
+CLAUDE.md*
 *CLAUDE.md

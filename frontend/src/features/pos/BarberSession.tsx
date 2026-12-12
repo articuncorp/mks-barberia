@@ -1,17 +1,39 @@
-import type { Barbero, Cita } from "@mks/shared";
+import { calcularDesglose, type Barbero, type Cita, type VentaGuardada } from "@mks/shared";
 import { useState } from "react";
-import { TopBar } from "@/shared/components/TopBar";
+import { useCatalogo } from "./hooks/useCatalogo";
 import { useInactivityTimer } from "./hooks/useInactivityTimer";
+import { createDraft } from "./saleDraft";
 import { BarberHomeScreen } from "./screens/BarberHomeScreen";
+import { RegisterSaleScreen } from "./screens/RegisterSaleScreen";
+import { SaleSavedScreen } from "./screens/SaleSavedScreen";
+import { SaleSummaryScreen } from "./screens/SaleSummaryScreen";
 
 const INACTIVITY_TIMEOUT_SECONDS = 120;
 
-type Screen = { name: "home" } | { name: "register-sale"; cita?: Cita };
+type Screen =
+  | { name: "home" }
+  | { name: "register-sale" }
+  | { name: "sale-summary" }
+  | { name: "sale-saved"; venta: VentaGuardada };
 
 /** Todo lo que pasa con un barbero ya dentro. Al cerrarse se pierde la venta a medias. */
 export function BarberSession({ barbero, onClose }: { barbero: Barbero; onClose: () => void }) {
   const [screen, setScreen] = useState<Screen>({ name: "home" });
+  const [draft, setDraft] = useState(() => createDraft());
+  const catalogo = useCatalogo(barbero.id);
   const secondsLeft = useInactivityTimer(INACTIVITY_TIMEOUT_SECONDS, onClose);
+
+  const desglose = calcularDesglose({
+    items: draft.itemIds.flatMap((id) => catalogo.data?.find((item) => item.id === id) ?? []),
+    estilo: draft.estilo,
+    propinaCentavos: draft.propinaCentavos,
+    compartida: draft.companeroId !== null,
+  });
+
+  const startSale = (cita?: Cita) => {
+    setDraft(createDraft(cita));
+    setScreen({ name: "register-sale" });
+  };
 
   switch (screen.name) {
     case "home":
@@ -19,26 +41,34 @@ export function BarberSession({ barbero, onClose }: { barbero: Barbero; onClose:
         <BarberHomeScreen
           barbero={barbero}
           secondsLeft={secondsLeft}
-          onNewSale={(cita) => setScreen({ name: "register-sale", cita })}
+          onNewSale={startSale}
           onLogout={onClose}
         />
       );
     case "register-sale":
-      // Provisional: la pantalla real va en feature/pos-venta.
       return (
-        <div className="flex min-h-dvh flex-col">
-          <TopBar
-            barberName={barbero.nombre}
-            inactivitySecondsLeft={secondsLeft}
-            actionLabel="Volver al inicio"
-            onAction={() => setScreen({ name: "home" })}
-          />
-          <main className="grid flex-1 place-items-center p-4 text-center">
-            <h1 className="text-3xl font-bold">
-              {screen.cita ? `Cobrar a ${screen.cita.clienteNombre}` : "Registrar venta"}
-            </h1>
-          </main>
-        </div>
+        <RegisterSaleScreen
+          barbero={barbero}
+          draft={draft}
+          desglose={desglose}
+          secondsLeft={secondsLeft}
+          onDraftChange={setDraft}
+          onReview={() => setScreen({ name: "sale-summary" })}
+          onBack={() => setScreen({ name: "home" })}
+        />
       );
+    case "sale-summary":
+      return (
+        <SaleSummaryScreen
+          barbero={barbero}
+          draft={draft}
+          desglose={desglose}
+          secondsLeft={secondsLeft}
+          onEdit={() => setScreen({ name: "register-sale" })}
+          onSaved={(venta) => setScreen({ name: "sale-saved", venta })}
+        />
+      );
+    case "sale-saved":
+      return <SaleSavedScreen venta={screen.venta} onClose={onClose} />;
   }
 }
