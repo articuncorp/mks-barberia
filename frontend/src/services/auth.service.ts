@@ -1,2 +1,9 @@
-// TODO(backend): cambiar por la ruta de PIN de /api/auth. El servidor valida y cuenta los intentos.
+// TODO(backend): cambiar por /api/auth. El servidor valida y cuenta los intentos:
+// PIN del barbero, login del dueño con cookie httpOnly y acceso protegido (step-up).
 export { entrarConPin } from "./mock/barberos.mock";
+export {
+  cerrarSesionDueno,
+  confirmarAccesoProtegido,
+  iniciarSesionDueno,
+  obtenerSesionDueno,
+} from "./mock/dueno.mock";
