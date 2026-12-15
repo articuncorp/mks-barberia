@@ -2,6 +2,7 @@
 // PIN del barbero, login del dueño con cookie httpOnly y acceso protegido (step-up).
 export { entrarConPin } from "./mock/barberos.mock";
 export {
+  cambiarContrasena,
   cerrarSesionDueno,
   confirmarAccesoProtegido,
   iniciarSesionDueno,
