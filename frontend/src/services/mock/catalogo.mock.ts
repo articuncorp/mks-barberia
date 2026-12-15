@@ -11,6 +11,7 @@ import {
   type ReglaComision,
 } from "@mks/shared";
 import { esperarRed } from "./barberos.mock";
+import { comisionParaBarbero, registrarReglaGeneral } from "./comisiones.mock";
 
 /** Hace de servidor mientras no existe la API. Se borra al conectar el backend. */
 
@@ -150,8 +151,11 @@ function estadoDe(id: string) {
   return encontrado;
 }
 
-/** Lo que ve la tablet: solo lo activo, marcando si hoy se puede vender. */
-export async function obtenerCatalogo(_barberoId: string): Promise<ItemCatalogo[]> {
+/**
+ * Lo que ve la tablet: solo lo activo, marcando si hoy se puede vender y con la comisión que
+ * le toca hoy a ese barbero (su excepción o la general).
+ */
+export async function obtenerCatalogo(barberoId: string): Promise<ItemCatalogo[]> {
   await esperarRed();
   const hoy = diaDeLaSemana(fechaEnCancun(new Date())) as DiaSemana;
   return catalogo
@@ -159,7 +163,7 @@ export async function obtenerCatalogo(_barberoId: string): Promise<ItemCatalogo[
     .map((item) => {
       const { diasValidos } = estadoDe(item.id);
       const disponibleHoy = !diasValidos || diasValidos.includes(hoy) || (item.id === "jueves-amigos" && JUEVES_DISPONIBLE);
-      return { ...item, disponibleHoy };
+      return { ...item, disponibleHoy, comision: comisionParaBarbero(item.id, barberoId) };
     });
 }
 
@@ -221,6 +225,8 @@ export async function crearItemCatalogo(datos: ItemCatalogoFormulario, comision:
   };
   estado.set(id, { activo: true, diasValidos: null });
   aplicar(item, datos);
+  // Primero la regla (siembra las de inicio sin este servicio) y luego el servicio.
+  registrarReglaGeneral(id, comision);
   catalogo.push(item);
 }
 

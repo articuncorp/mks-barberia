@@ -1,6 +1,7 @@
 export * from "./agenda";
 export * from "./dates";
 export * from "./money";
+export * from "./pricing/comisiones";
 export * from "./pricing/desglose";
 export * from "./types/catalogo";
 export * from "./types/cita";
