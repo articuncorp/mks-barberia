@@ -30,7 +30,10 @@ export const routes: RouteObject[] = [
         lazy: () =>
           import("@/features/admin/pages/BarbersPage").then((m) => ({ Component: m.BarbersPage })),
       },
-      { path: "agenda", lazy: pendiente },
+      {
+        path: "agenda",
+        lazy: () => import("@/features/admin/pages/AgendaPage").then((m) => ({ Component: m.AgendaPage })),
+      },
       { path: "catalogo", lazy: pendiente },
       { path: "comisiones", lazy: pendiente },
       { path: "horarios", lazy: pendiente },
