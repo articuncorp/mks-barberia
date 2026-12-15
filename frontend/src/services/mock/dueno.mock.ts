@@ -1,6 +1,8 @@
 import {
   MAX_INTENTOS_CONTRASENA,
+  MIN_LARGO_CONTRASENA,
   MINUTOS_ACCESO_PROTEGIDO,
+  type ResultadoCambioContrasena,
   type ResultadoLogin,
   type SesionDueno,
 } from "@mks/shared";
@@ -78,4 +80,18 @@ export async function confirmarAccesoProtegido(contrasena: string): Promise<Resu
 export async function cerrarSesionDueno(): Promise<void> {
   await esperarRed();
   sessionStorage.removeItem(CLAVE_SESION);
+}
+
+/** Cambia la contraseña del dueño. Con la API real, también cierra sus otras sesiones. */
+export async function cambiarContrasena(actual: string, nueva: string): Promise<ResultadoCambioContrasena> {
+  await esperarRed();
+  if (intentosFallidos >= MAX_INTENTOS_CONTRASENA) return { ok: false, motivo: "bloqueado" };
+  if (actual !== CREDENCIALES.contrasena) {
+    const resultado = fallo();
+    return { ok: false, motivo: !resultado.ok && resultado.bloqueado ? "bloqueado" : "actual_incorrecta" };
+  }
+  if (nueva.length < MIN_LARGO_CONTRASENA) return { ok: false, motivo: "muy_corta" };
+  intentosFallidos = 0;
+  CREDENCIALES.contrasena = nueva;
+  return { ok: true };
 }

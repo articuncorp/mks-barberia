@@ -25,7 +25,11 @@ export const routes: RouteObject[] = [
           import("@/features/admin/pages/ReportsPage").then((m) => ({ Component: m.ReportsPage })),
       },
       // Se reemplazan por su página conforme se construyen.
-      { path: "barberos", lazy: pendiente },
+      {
+        path: "barberos",
+        lazy: () =>
+          import("@/features/admin/pages/BarbersPage").then((m) => ({ Component: m.BarbersPage })),
+      },
       { path: "agenda", lazy: pendiente },
       { path: "catalogo", lazy: pendiente },
       { path: "comisiones", lazy: pendiente },

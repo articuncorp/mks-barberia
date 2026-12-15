@@ -9,6 +9,44 @@ export interface Barbero {
 }
 
 export const LARGO_PIN = 4;
+
+/** Mínimo para la contraseña nueva del dueño. */
+export const MIN_LARGO_CONTRASENA = 8;
+
+export function pinValido(pin: string) {
+  return new RegExp(`^\\d{${LARGO_PIN}}$`).test(pin);
+}
+
+/** Hora del día "14:30". */
+export interface Turno {
+  inicio: string;
+  fin: string;
+}
+
+/** Lo que ve el dueño de cada persona en Barberos. */
+export interface BarberoAdmin {
+  id: string;
+  nombre: string;
+  rol: Rol;
+  activo: boolean;
+  pinBloqueado: boolean;
+  /**
+   * Turno de todos los días que abre. Nulo si cambia según el día (eso se edita en Horarios).
+   */
+  turno: Turno | null;
+  /** Citas pendientes o confirmadas desde hoy: hay que moverlas antes de desactivarlo. */
+  citasPendientes: number;
+}
+
+/** Datos del formulario de nuevo barbero y de editar. El PIN solo se pide al crear. */
+export interface BarberoFormulario {
+  nombre: string;
+  turno: Turno;
+}
+
+export type ResultadoCambioContrasena =
+  | { ok: true }
+  | { ok: false; motivo: "actual_incorrecta" | "muy_corta" | "bloqueado" };
 export const MAX_INTENTOS_PIN = 5;
 
 /** Intentos de contraseña del dueño antes de bloquear; la desbloquea el equipo. */
