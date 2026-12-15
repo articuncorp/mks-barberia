@@ -1,7 +1,8 @@
 import { calcularDesglose, type VentaGuardada, type VentaNueva } from "@mks/shared";
 import { esperarRed } from "./barberos.mock";
 import { catalogo } from "./catalogo.mock";
-import { citas, resumenes } from "./inicio.mock";
+import { marcarAtendida } from "./citas.mock";
+import { resumenes } from "./inicio.mock";
 
 /** Hace de servidor mientras no existe la API. Se borra al conectar el backend. */
 
@@ -39,8 +40,7 @@ export async function guardarVenta(venta: VentaNueva): Promise<VentaGuardada> {
     companero.comisionSemanaCentavos += desglose.comisionCompaneroCentavos;
   }
 
-  const cita = citas[venta.barberoId]?.find(({ id }) => id === venta.citaId);
-  if (cita) cita.estado = "atendida";
+  if (venta.citaId) marcarAtendida(venta.citaId);
 
   const guardada: VentaGuardada = {
     id: venta.id,

@@ -13,6 +13,10 @@ npm run dev
 
 El frontend abre en http://localhost:5173 y manda `/api` a http://localhost:3000.
 
+### Opciones para desarrollar
+
+Copia `frontend/.env.example` como `frontend/.env.development.local` (git no lo sube). Con `VITE_SIN_ACCESO_PROTEGIDO=true`, Reportes y Ventas anuladas no piden la contraseña del dueño cada 10 minutos. Solo funciona con `npm run dev`; el build de producción lo ignora. Reinicia `npm run dev` después de cambiarlo.
+
 ## Comandos (desde la raíz)
 
 | Comando | Qué hace |

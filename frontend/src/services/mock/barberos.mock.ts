@@ -3,6 +3,7 @@ import {
   pinValido,
   type Barbero,
   type BarberoAdmin,
+  type BarberoEnAgenda,
   type BarberoFormulario,
   type ResultadoPin,
   type Rol,
@@ -125,4 +126,15 @@ export async function cambiarEstadoBarbero(id: string, activo: boolean): Promise
   const encontrado = buscar(id);
   if (encontrado.rol === "dueno") throw new Error("El dueño no se puede desactivar");
   encontrado.activo = activo;
+}
+
+/** Personal para la agenda. Los desactivados no tienen turno, pero sus citas siguen ahí. */
+export function personalParaAgenda(): (BarberoEnAgenda & { activo: boolean })[] {
+  return usuarios.map(({ id, nombre, rol, activo, turno }) => ({
+    id,
+    nombre,
+    esDueno: rol === "dueno",
+    activo,
+    turno: activo && turno ? { ...turno } : null,
+  }));
 }

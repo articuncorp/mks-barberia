@@ -67,8 +67,7 @@ export function rangoDePeriodo(
     case "hoy":
       return { desde: hoy, hasta: hoy };
     case "semana": {
-      const diasDesdeLunes = (aFechaUtc(hoy).getUTCDay() + 6) % 7;
-      const lunes = sumarDias(hoy, -diasDesdeLunes);
+      const lunes = lunesDe(hoy);
       return { desde: lunes, hasta: sumarDias(lunes, 6) };
     }
     case "mes": {
@@ -86,6 +85,54 @@ export function rangoDePeriodo(
 export function formatoFecha(fechaIso: string): string {
   const [anio, mes, dia] = fechaIso.split("-");
   return `${dia}/${mes}/${anio}`;
+}
+
+const fechaLarga = new Intl.DateTimeFormat("es-MX", {
+  timeZone: "UTC",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+const fechaCorta = new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", weekday: "short", day: "2-digit" });
+
+const mayuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
+
+/** "2026-12-17" → "Jueves 17 de diciembre". */
+export function formatoFechaLarga(fechaIso: string): string {
+  return mayuscula(fechaLarga.format(aFechaUtc(fechaIso)).replace(",", ""));
+}
+
+/** "2026-12-17" → "Jue 17". */
+export function formatoDiaCorto(fechaIso: string): string {
+  return mayuscula(fechaCorta.format(aFechaUtc(fechaIso)).replace(".", "").replace(",", ""));
+}
+
+const diaMesAnio = new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+const diaMes = new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", day: "numeric", month: "long" });
+
+/** ("2026-12-14", "2026-12-20") → "14–20 de diciembre de 2026"; si cambia de mes, los dos completos. */
+export function formatoRango(desde: string, hasta: string): string {
+  if (desde.slice(0, 7) === hasta.slice(0, 7)) {
+    return `${Number(desde.slice(8))}–${diaMesAnio.format(aFechaUtc(hasta))}`;
+  }
+  const inicio = desde.slice(0, 4) === hasta.slice(0, 4) ? diaMes : diaMesAnio;
+  return `${inicio.format(aFechaUtc(desde))} – ${diaMesAnio.format(aFechaUtc(hasta))}`;
+}
+
+/** Lunes de la semana de esa fecha. */
+export function lunesDe(fechaIso: string): string {
+  return sumarDias(fechaIso, -((aFechaUtc(fechaIso).getUTCDay() + 6) % 7));
+}
+
+/** 0 = domingo … 6 = sábado, como getDay(). */
+export function diaDeLaSemana(fechaIso: string): number {
+  return aFechaUtc(fechaIso).getUTCDay();
+}
+
+/** Fecha y hora de Cancún a ISO: ("2026-12-17", "14:30") → "2026-12-17T14:30:00-05:00". */
+export function isoEnCancun(fechaIso: string, hora: string): string {
+  return `${fechaIso}T${hora}:00-05:00`;
 }
 
 const NOMBRES_PERIODO = { hoy: "Hoy", semana: "Esta semana", mes: "Este mes" } as const;

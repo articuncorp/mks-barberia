@@ -1,2 +1,9 @@
-// TODO(backend): cambiar por GET /api/citas (las de hoy del barbero, por hora y sin canceladas).
-export { obtenerCitasDeHoy } from "./mock/inicio.mock";
+// TODO(backend): cambiar por /api/citas. La tablet pide las de hoy del barbero (sin canceladas);
+// el dueño pide la agenda por día o semana, agenda citas y cambia su estado.
+export {
+  cambiarEstadoCita,
+  crearCita,
+  obtenerAgendaDia,
+  obtenerAgendaSemana,
+  obtenerCitasDeHoy,
+} from "./mock/citas.mock";
