@@ -1,11 +1,14 @@
-import { formatoMXN, type Barbero, type Cita } from "@mks/shared";
+import { formatoHora, formatoMXN, type Barbero, type Cita } from "@mks/shared";
+import { useState } from "react";
 import { Icono } from "@/shared/components/Assets";
 import { Button } from "@/shared/components/Button";
 import { KpiCard } from "@/shared/components/KpiCard";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { TopBar } from "@/shared/components/TopBar";
 import { AppointmentRow } from "../components/AppointmentRow";
+import { TakeBreakModal } from "../components/TakeBreakModal";
 import { useBarberHome } from "../hooks/useBarberHome";
+import { useActiveBreak, useEndBreak } from "../hooks/useBreak";
 
 /** Segundos restantes a partir de los que el aviso muestra la cuenta regresiva. */
 const WARNING_SECONDS = 30;
@@ -24,6 +27,9 @@ export function BarberHomeScreen({
   onLogout,
 }: BarberHomeScreenProps) {
   const inicio = useBarberHome(barbero.id);
+  const descanso = useActiveBreak(barbero.id);
+  const terminar = useEndBreak(barbero.id);
+  const [tomandoDescanso, setTomandoDescanso] = useState(false);
 
   return (
     <div className="flex min-h-dvh w-full flex-col">
@@ -40,11 +46,45 @@ export function BarberHomeScreen({
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-[18px]">
             <InactivityNotice secondsLeft={secondsLeft} />
+            {!descanso.data && (
+              <Button
+                variant="secondary"
+                size="lg"
+                disabled={descanso.isPending}
+                onClick={() => setTomandoDescanso(true)}
+                className="w-full sm:w-auto"
+              >
+                Tomar descanso
+              </Button>
+            )}
             <Button size="lg" onClick={() => onNewSale()} className="w-full sm:w-[267px]">
               + Registrar nueva venta
             </Button>
           </div>
         </div>
+
+        {descanso.data && (
+          <section
+            aria-label="Descanso en curso"
+            className="flex flex-col gap-3 rounded-xl border border-zinc-900 bg-zinc-900 p-4 text-white sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <p className="text-lg font-bold">
+                {descanso.data.tipo === "descanso" ? "Estás en descanso" : "Tienes una ausencia registrada"} hasta las{" "}
+                {formatoHora(descanso.data.fin)}
+              </p>
+              <p className="text-sm font-medium text-zinc-300">Mientras dure no se te agendan citas.</p>
+            </div>
+            <Button
+              variant="secondary"
+              disabled={terminar.isPending}
+              onClick={() => terminar.mutate(undefined)}
+              className="w-full sm:w-auto"
+            >
+              {terminar.isPending ? "Terminando…" : descanso.data.tipo === "descanso" ? "Terminar descanso" : "Ya regresé"}
+            </Button>
+          </section>
+        )}
 
         {inicio.isPending ? (
           <BarberHomeSkeleton />
@@ -93,6 +133,7 @@ export function BarberHomeScreen({
           </>
         )}
       </main>
+      {tomandoDescanso && <TakeBreakModal barberoId={barbero.id} onClose={() => setTomandoDescanso(false)} />}
     </div>
   );
 }

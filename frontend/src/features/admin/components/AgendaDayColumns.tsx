@@ -1,4 +1,12 @@
-import { aMinutos, deMinutos, minutoDelDia, type AgendaDia, type BarberoEnAgenda, type CitaAgenda } from "@mks/shared";
+import {
+  aMinutos,
+  deMinutos,
+  intervaloDeBloqueo,
+  minutoDelDia,
+  type AgendaDia,
+  type BarberoEnAgenda,
+  type CitaAgenda,
+} from "@mks/shared";
 import { nombreEnAgenda } from "../agenda";
 import { AppointmentCard } from "./AppointmentCard";
 
@@ -89,6 +97,30 @@ export function AgendaDayColumns({ agenda, barberos, onSelect }: AgendaDayColumn
               {horas.filter((minuto) => minuto < cierra).map((minuto) => (
                 <div key={minuto} aria-hidden className="absolute inset-x-0 border-t border-zinc-200" style={{ top: y(minuto) }} />
               ))}
+              {agenda.bloqueos
+                .filter((bloqueo) => bloqueo.barberoId === barbero.id)
+                .map((bloqueo) => {
+                  const intervalo = intervaloDeBloqueo(bloqueo, agenda.fecha);
+                  if (!intervalo) return null;
+                  const desde = Math.max(intervalo.inicio, abre);
+                  const hasta = Math.min(intervalo.fin, cierra);
+                  if (hasta <= desde) return null;
+                  const nombre = bloqueo.tipo === "descanso" ? "Descanso" : "Ausencia";
+                  return (
+                    <div
+                      key={bloqueo.id}
+                      className="absolute right-2 left-3 overflow-hidden rounded-md border border-dashed border-zinc-400 px-2 py-0.5 text-[11px] font-semibold text-zinc-700"
+                      style={{
+                        top: y(desde) + 1,
+                        height: Math.max((hasta - desde) * PX_POR_MIN - 2, ALTO_MINIMO),
+                        backgroundImage: "repeating-linear-gradient(135deg, #f4f4f5 0 6px, #e4e4e7 6px 12px)",
+                      }}
+                    >
+                      {nombre} · {deMinutos(intervalo.inicio === 0 ? abre : intervalo.inicio)}–
+                      {deMinutos(intervalo.fin === 24 * 60 ? cierra : intervalo.fin)}
+                    </div>
+                  );
+                })}
               {suyas.map((cita) => {
                 const inicio = minutoDelDia(cita.inicio);
                 const altoCita = Math.max((minutoDelDia(cita.fin) - inicio) * PX_POR_MIN - 2, ALTO_MINIMO);

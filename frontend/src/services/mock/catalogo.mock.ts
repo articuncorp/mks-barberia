@@ -10,7 +10,7 @@ import {
   type ItemCatalogoFormulario,
   type ReglaComision,
 } from "@mks/shared";
-import { esperarRed } from "./barberos.mock";
+import { esperarRed } from "./red.mock";
 import { comisionParaBarbero, registrarReglaGeneral } from "./comisiones.mock";
 
 /** Hace de servidor mientras no existe la API. Se borra al conectar el backend. */

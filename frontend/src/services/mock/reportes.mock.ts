@@ -7,7 +7,7 @@ import {
   type Periodo,
   type ReporteDueno,
 } from "@mks/shared";
-import { esperarRed } from "./barberos.mock";
+import { esperarRed } from "./red.mock";
 
 /**
  * Hace de servidor mientras no existe la API. Se borra al conectar el backend.

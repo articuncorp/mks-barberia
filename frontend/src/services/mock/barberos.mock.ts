@@ -7,8 +7,9 @@ import {
   type BarberoFormulario,
   type ResultadoPin,
   type Rol,
-  type Turno,
 } from "@mks/shared";
+import { fijarTurnoGeneral, turnoGeneral } from "./horarios.mock";
+import { esperarRed } from "./red.mock";
 
 /**
  * Hace de servidor mientras no existe la API. Se borra al conectar el backend.
@@ -24,21 +25,20 @@ interface UsuarioMock {
   activo: boolean;
   pin: string;
   intentos: number;
-  turno: Turno | null;
   citasPendientes: number;
 }
 
 const usuarios: UsuarioMock[] = [
-  usuario("carlos", "Carlos", "dueno", { inicio: "11:00", fin: "14:30" }, 3),
-  usuario("mateo", "Mateo", "barbero", { inicio: "14:30", fin: "20:00" }, 3),
-  usuario("diego", "Diego", "barbero", { inicio: "14:30", fin: "20:00" }, 3),
+  usuario("carlos", "Carlos", "dueno", 3),
+  usuario("mateo", "Mateo", "barbero", 3),
+  usuario("diego", "Diego", "barbero", 3),
 ];
 
-function usuario(id: string, nombre: string, rol: Rol, turno: Turno, citasPendientes: number): UsuarioMock {
-  return { id, nombre, rol, activo: true, pin: PIN_DE_PRUEBA, intentos: 0, turno, citasPendientes };
+/** Los turnos por día viven en horarios.mock (horarios_trabajo). */
+function usuario(id: string, nombre: string, rol: Rol, citasPendientes: number): UsuarioMock {
+  return { id, nombre, rol, activo: true, pin: PIN_DE_PRUEBA, intentos: 0, citasPendientes };
 }
 
-export const esperarRed = () => new Promise((resolve) => setTimeout(resolve, 400));
 
 function buscar(id: string) {
   const encontrado = usuarios.find((item) => item.id === id);
@@ -80,20 +80,20 @@ export async function entrarConPin(barberoId: string, pin: string): Promise<Resu
 /** Todo el personal, activo y desactivado, para la sección Barberos del dueño. */
 export async function obtenerPersonal(): Promise<BarberoAdmin[]> {
   await esperarRed();
-  return usuarios.map(({ id, nombre, rol, activo, intentos, turno, citasPendientes }) => ({
+  return usuarios.map(({ id, nombre, rol, activo, intentos, citasPendientes }) => ({
     id,
     nombre,
     rol,
     activo,
     pinBloqueado: intentos >= MAX_INTENTOS_PIN,
-    turno: turno && { ...turno },
+    turno: turnoGeneral(id),
     citasPendientes,
   }));
 }
 
 function validarFormulario({ nombre, turno }: BarberoFormulario) {
   if (!nombre.trim()) throw new Error("Falta el nombre");
-  if (turno.fin <= turno.inicio) throw new Error("La salida debe ser después de la entrada");
+  if (turno && turno.fin <= turno.inicio) throw new Error("La salida debe ser después de la entrada");
 }
 
 export async function crearBarbero(datos: BarberoFormulario & { pin: string }): Promise<void> {
@@ -101,7 +101,9 @@ export async function crearBarbero(datos: BarberoFormulario & { pin: string }): 
   validarFormulario(datos);
   if (!pinValido(datos.pin)) throw new Error("El PIN debe tener 4 dígitos");
   const id = `${datos.nombre.trim().toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`;
-  usuarios.push({ ...usuario(id, datos.nombre.trim(), "barbero", datos.turno, 0), pin: datos.pin });
+  if (!datos.turno) throw new Error("Falta el turno");
+  usuarios.push({ ...usuario(id, datos.nombre.trim(), "barbero", 0), pin: datos.pin });
+  fijarTurnoGeneral(id, datos.turno);
 }
 
 export async function editarBarbero(id: string, datos: BarberoFormulario): Promise<void> {
@@ -109,7 +111,7 @@ export async function editarBarbero(id: string, datos: BarberoFormulario): Promi
   validarFormulario(datos);
   const encontrado = buscar(id);
   encontrado.nombre = datos.nombre.trim();
-  encontrado.turno = { ...datos.turno };
+  if (datos.turno) fijarTurnoGeneral(id, datos.turno);
 }
 
 /** También lo desbloquea: el contador de intentos vuelve a cero. */
@@ -128,13 +130,7 @@ export async function cambiarEstadoBarbero(id: string, activo: boolean): Promise
   encontrado.activo = activo;
 }
 
-/** Personal para la agenda. Los desactivados no tienen turno, pero sus citas siguen ahí. */
-export function personalParaAgenda(): (BarberoEnAgenda & { activo: boolean })[] {
-  return usuarios.map(({ id, nombre, rol, activo, turno }) => ({
-    id,
-    nombre,
-    esDueno: rol === "dueno",
-    activo,
-    turno: activo && turno ? { ...turno } : null,
-  }));
+/** Personal para la agenda y los horarios. El turno de cada día lo da horarios.mock. */
+export function personalParaAgenda(): (Omit<BarberoEnAgenda, "turno"> & { activo: boolean })[] {
+  return usuarios.map(({ id, nombre, rol, activo }) => ({ id, nombre, esDueno: rol === "dueno", activo }));
 }

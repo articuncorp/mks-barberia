@@ -1,7 +1,7 @@
 import {
   fechaEnCancun,
   horariosLibres,
-  intervalosOcupados,
+  ocupadoEnAgenda,
   minutoDelDia,
   type EstiloCorte,
 } from "@mks/shared";
@@ -49,7 +49,7 @@ export function NewAppointmentModal({ fechaInicial, barberoInicial, onClose, onC
       ? horariosLibres({
           turno: barbero.turno,
           sucursal: dia.horarioSucursal,
-          ocupado: intervalosOcupados(dia.citas, barbero.id),
+          ocupado: ocupadoEnAgenda(dia, barbero.id),
           duracionMin: item.duracionMin,
           desdeMinuto: fecha === hoy ? minutoDelDia(ahora.toISOString()) : 0,
         })

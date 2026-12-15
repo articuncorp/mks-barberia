@@ -3,7 +3,8 @@ import {
   deMinutos,
   fechaEnCancun,
   horariosLibres,
-  intervalosOcupados,
+  ocupadoEnAgenda,
+  seEnciman,
   isoEnCancun,
   lunesDe,
   minutoDelDia,
@@ -19,18 +20,16 @@ import {
   type EstiloCorte,
   type ItemCatalogo,
   type NuevaCita,
-  type Turno,
 } from "@mks/shared";
-import { esperarRed, personalParaAgenda } from "./barberos.mock";
+import { personalParaAgenda } from "./barberos.mock";
+import { esperarRed } from "./red.mock";
 import { catalogo } from "./catalogo.mock";
+import { bloqueosDe, horarioSucursalDe, turnoDe } from "./horarios.mock";
 
 /**
  * Hace de servidor mientras no existe la API. Se borra al conectar el backend.
  * Es la única lista de citas: la usan la tablet (citas de hoy) y la agenda del dueño.
  */
-
-// TODO(backend): sale de horarios_sucursal. Falta que el cliente diga qué días abre (pendiente 12).
-const HORARIO_SUCURSAL: Turno = { inicio: "11:00", fin: "20:00" };
 
 function buscarItem(id: string): ItemCatalogo {
   const item = catalogo.find((otro) => otro.id === id);
@@ -120,12 +119,13 @@ function agendaDe(fecha: string): AgendaDia {
   const barberos = personalParaAgenda()
     // Un desactivado solo sale si todavía tiene citas ese día, para poder moverlas.
     .filter(({ id, activo }) => activo || delDiaActual.some((cita) => cita.barberoId === id))
-    .map(({ activo: _activo, ...barbero }) => barbero);
+    .map(({ activo, ...barbero }) => ({ ...barbero, turno: activo ? turnoDe(barbero.id, fecha) : null }));
   return {
     fecha,
-    horarioSucursal: { ...HORARIO_SUCURSAL },
+    horarioSucursal: horarioSucursalDe(fecha),
     barberos,
     citas: delDiaActual.map((cita) => ({ ...cita })),
+    bloqueos: bloqueosDe(fecha).filter((bloqueo) => barberos.some(({ id }) => id === bloqueo.barberoId)),
   };
 }
 
@@ -153,7 +153,7 @@ export async function crearCita(nueva: NuevaCita): Promise<CitaAgenda> {
   const libres = horariosLibres({
     turno: barbero?.turno ?? null,
     sucursal: agenda.horarioSucursal,
-    ocupado: intervalosOcupados(agenda.citas, nueva.barberoId),
+    ocupado: ocupadoEnAgenda(agenda, nueva.barberoId),
     duracionMin: item.duracionMin,
     desdeMinuto: nueva.fecha === fechaEnCancun(ahora) ? minutoDelDia(ahora.toISOString()) : 0,
   });
@@ -190,6 +190,22 @@ export async function obtenerCitasDeHoy(barberoId: string): Promise<Cita[]> {
   await esperarRed();
   return delDia(fechaEnCancun(new Date()))
     .filter((cita) => cita.barberoId === barberoId && cita.estado !== "cancelada")
+    .map(({ id, inicio, clienteNombre, resumen, itemIds, estiloCorte, estado }) => ({
+      id,
+      inicio,
+      clienteNombre,
+      resumen,
+      itemIds,
+      estiloCorte,
+      estado,
+    }));
+}
+
+/** Las citas activas de un barbero que quedan encima de un descanso o ausencia. */
+export function citasQueChocan(bloqueo: { barberoId: string; inicio: string; fin: string }): Cita[] {
+  return citas
+    .filter((cita) => cita.barberoId === bloqueo.barberoId && apartaLugar(cita) && seEnciman(cita, bloqueo))
+    .sort((a, b) => a.inicio.localeCompare(b.inicio))
     .map(({ id, inicio, clienteNombre, resumen, itemIds, estiloCorte, estado }) => ({
       id,
       inicio,

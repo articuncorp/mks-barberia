@@ -43,7 +43,10 @@ export const routes: RouteObject[] = [
         lazy: () =>
           import("@/features/admin/pages/CommissionsPage").then((m) => ({ Component: m.CommissionsPage })),
       },
-      { path: "horarios", lazy: pendiente },
+      {
+        path: "horarios",
+        lazy: () => import("@/features/admin/pages/SchedulesPage").then((m) => ({ Component: m.SchedulesPage })),
+      },
       { path: "ventas", lazy: pendiente },
       { path: "*", element: <Navigate to="/admin" replace /> },
     ],
