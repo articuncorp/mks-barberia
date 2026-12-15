@@ -1,17 +1,40 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { PosApp } from "@/features/pos/PosApp";
 
-export const router = createBrowserRouter([
+// El panel del dueño se descarga aparte: la tablet no lo carga si nadie entra a él.
+const pendiente = () =>
+  import("@/features/admin/pages/PendingPage").then((m) => ({ Component: m.PendingPage }));
+
+export const routes: RouteObject[] = [
   { path: "/", element: <PosApp /> },
   {
-    // Se descarga aparte: la tablet no carga el panel del dueño si no entra a él.
-    // Falta protegerlo con RequireOwner cuando exista el login.
+    path: "/admin/login",
+    HydrateFallback: () => null,
+    lazy: () =>
+      import("@/features/admin/pages/OwnerLoginPage").then((m) => ({ Component: m.OwnerLoginPage })),
+  },
+  {
     path: "/admin",
     HydrateFallback: () => null,
-    lazy: async () => {
-      const { AdminLayout } = await import("@/features/admin/AdminLayout");
-      return { Component: AdminLayout };
-    },
+    lazy: () => import("@/features/admin/AdminRoot").then((m) => ({ Component: m.AdminRoot })),
+    children: [
+      { index: true, element: <Navigate to="reportes" replace /> },
+      {
+        path: "reportes",
+        lazy: () =>
+          import("@/features/admin/pages/ReportsPage").then((m) => ({ Component: m.ReportsPage })),
+      },
+      // Se reemplazan por su página conforme se construyen.
+      { path: "barberos", lazy: pendiente },
+      { path: "agenda", lazy: pendiente },
+      { path: "catalogo", lazy: pendiente },
+      { path: "comisiones", lazy: pendiente },
+      { path: "horarios", lazy: pendiente },
+      { path: "ventas", lazy: pendiente },
+      { path: "*", element: <Navigate to="/admin" replace /> },
+    ],
   },
   { path: "*", element: <Navigate to="/" replace /> },
-]);
+];
+
+export const router = createBrowserRouter(routes);

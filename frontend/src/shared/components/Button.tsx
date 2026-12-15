@@ -5,9 +5,13 @@ const VARIANTS = {
   primary: "border-zinc-900 bg-zinc-900 text-white enabled:hover:bg-zinc-800",
   secondary:
     "border-zinc-200 bg-white text-zinc-900 enabled:hover:border-zinc-400 enabled:hover:bg-zinc-50",
+  /** Solo texto, para acciones de menos peso como "Cerrar sesión". */
+  ghost: "border-transparent bg-transparent text-zinc-600 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-900",
 };
 
 const SIZES = {
+  /** Controles del panel del dueño. */
+  xs: "h-[42px] rounded-lg px-3 text-[13px]",
   sm: "h-12 px-4 text-[13px]",
   md: "h-[52px] px-5 text-sm",
   lg: "h-14 px-5 text-[15px]",
