@@ -41,7 +41,8 @@ export interface BarberoAdmin {
 /** Datos del formulario de nuevo barbero y de editar. El PIN solo se pide al crear. */
 export interface BarberoFormulario {
   nombre: string;
-  turno: Turno;
+  /** Nulo al editar = no cambiar sus turnos (por ejemplo, si varían por día y solo cambió el nombre). */
+  turno: Turno | null;
 }
 
 export type ResultadoCambioContrasena =

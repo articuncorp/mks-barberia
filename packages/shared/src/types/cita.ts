@@ -1,4 +1,5 @@
 import type { EstiloCorte } from "./catalogo";
+import type { Bloqueo } from "./horario";
 import type { Turno } from "./usuario";
 
 export type EstadoCita = "pendiente" | "confirmada" | "atendida" | "no_llego" | "cancelada";
@@ -51,6 +52,8 @@ export interface AgendaDia {
   horarioSucursal: Turno | null;
   barberos: BarberoEnAgenda[];
   citas: CitaAgenda[];
+  /** Descansos y ausencias que tocan ese día. */
+  bloqueos: Bloqueo[];
 }
 
 export interface NuevaCita {

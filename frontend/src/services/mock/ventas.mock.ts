@@ -1,5 +1,5 @@
 import { calcularDesglose, type VentaGuardada, type VentaNueva } from "@mks/shared";
-import { esperarRed } from "./barberos.mock";
+import { esperarRed } from "./red.mock";
 import { catalogo } from "./catalogo.mock";
 import { marcarAtendida } from "./citas.mock";
 import { resumenes } from "./inicio.mock";

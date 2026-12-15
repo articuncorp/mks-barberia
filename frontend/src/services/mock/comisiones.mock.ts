@@ -9,7 +9,7 @@ import {
   type ReglaComision,
   type ReglaVigencia,
 } from "@mks/shared";
-import { esperarRed } from "./barberos.mock";
+import { esperarRed } from "./red.mock";
 import { catalogo } from "./catalogo.mock";
 
 /**

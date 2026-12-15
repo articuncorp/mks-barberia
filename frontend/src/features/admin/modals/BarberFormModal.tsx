@@ -23,6 +23,8 @@ export function BarberFormModal({ barbero, onClose }: BarberFormModalProps) {
   const esNuevo = !barbero;
   const [nombre, setNombre] = useState(barbero?.nombre ?? "");
   const [turno, setTurno] = useState<Turno>(barbero?.turno ?? TURNO_BARBERO);
+  // Si su turno varía por día, solo se toca cuando el dueño cambia la entrada o la salida.
+  const [turnoCambiado, setTurnoCambiado] = useState(false);
   const [pin, setPin] = useState("");
   const crear = useCreateBarber();
   const editar = useEditBarber();
@@ -34,7 +36,8 @@ export function BarberFormModal({ barbero, onClose }: BarberFormModalProps) {
   const enviar = (event: FormEvent) => {
     event.preventDefault();
     if (!completo) return;
-    const datos = { nombre: nombre.trim(), turno };
+    const conservarTurnos = barbero && !barbero.turno && !turnoCambiado;
+    const datos = { nombre: nombre.trim(), turno: conservarTurnos ? null : turno };
     if (barbero) editar.mutate({ id: barbero.id, datos }, { onSuccess: onClose });
     else crear.mutate({ ...datos, pin }, { onSuccess: onClose });
   };
@@ -74,7 +77,10 @@ export function BarberFormModal({ barbero, onClose }: BarberFormModalProps) {
                 step={300}
                 required
                 value={turno.inicio}
-                onChange={(event) => setTurno({ ...turno, inicio: event.target.value })}
+                onChange={(event) => {
+                  setTurno({ ...turno, inicio: event.target.value });
+                  setTurnoCambiado(true);
+                }}
               />
               <TextField
                 label="Salida"
@@ -82,13 +88,16 @@ export function BarberFormModal({ barbero, onClose }: BarberFormModalProps) {
                 step={300}
                 required
                 value={turno.fin}
-                onChange={(event) => setTurno({ ...turno, fin: event.target.value })}
+                onChange={(event) => {
+                  setTurno({ ...turno, fin: event.target.value });
+                  setTurnoCambiado(true);
+                }}
                 aria-invalid={turnoInvertido}
               />
             </div>
             <p className="text-[11px] font-medium text-zinc-600">
               {barbero && !barbero.turno
-                ? "Su turno cambia según el día. Si guardas, este turno queda para todos los días."
+                ? "Su turno cambia según el día. Si cambias la entrada o la salida, queda igual en todos los días que trabaja."
                 : "Se aplica a todos los días que abre. Para cambiar un solo día, usa Horarios y bloqueos."}
             </p>
           </fieldset>
