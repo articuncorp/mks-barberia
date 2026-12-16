@@ -18,10 +18,16 @@ import { useAgendaDay, useAgendaWeek } from "../hooks/useAgenda";
 import { AgendaDatePicker } from "../modals/AgendaDatePicker";
 import { AppointmentDetailModal } from "../modals/AppointmentDetailModal";
 import { BarberFilterPicker } from "../modals/BarberFilterPicker";
+import { MoveAppointmentModal } from "../modals/MoveAppointmentModal";
 import { NewAppointmentModal } from "../modals/NewAppointmentModal";
 
 type Vista = "dia" | "semana";
-type Dialogo = { tipo: "nueva" } | { tipo: "fecha" } | { tipo: "barbero" } | { tipo: "cita"; cita: CitaAgenda };
+type Dialogo =
+  | { tipo: "nueva" }
+  | { tipo: "fecha" }
+  | { tipo: "barbero" }
+  | { tipo: "cita"; cita: CitaAgenda }
+  | { tipo: "mover"; cita: CitaAgenda };
 
 export function AgendaPage() {
   const [vista, setVista] = useState<Vista>("dia");
@@ -171,7 +177,11 @@ export function AgendaPage() {
           cita={dialogo.cita}
           barbero={conocidos.get(dialogo.cita.barberoId)}
           onClose={cerrar}
+          onMove={() => setDialogo({ tipo: "mover", cita: dialogo.cita })}
         />
+      )}
+      {dialogo?.tipo === "mover" && (
+        <MoveAppointmentModal cita={dialogo.cita} onClose={cerrar} onMoved={(nueva) => setFecha(nueva)} />
       )}
     </div>
   );

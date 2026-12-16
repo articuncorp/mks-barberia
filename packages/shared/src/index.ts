@@ -4,6 +4,7 @@ export * from "./horarios";
 export * from "./money";
 export * from "./pricing/comisiones";
 export * from "./pricing/desglose";
+export * from "./pricing/ventas";
 export * from "./types/catalogo";
 export * from "./types/cita";
 export * from "./types/comision";

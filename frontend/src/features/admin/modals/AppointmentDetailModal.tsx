@@ -24,10 +24,12 @@ interface AppointmentDetailModalProps {
   cita: CitaAgenda;
   barbero?: BarberoEnAgenda;
   onClose: () => void;
+  /** Abre "Mover cita". */
+  onMove: () => void;
 }
 
 /** Detalle de cita. Aquí, y no en la tablet, se marca "No llegó". */
-export function AppointmentDetailModal({ cita, barbero, onClose }: AppointmentDetailModalProps) {
+export function AppointmentDetailModal({ cita, barbero, onClose, onMove }: AppointmentDetailModalProps) {
   const ahora = useNow();
   const cambiar = useChangeAppointmentStatus();
   const [confirmarCancelacion, setConfirmarCancelacion] = useState(false);
@@ -96,6 +98,11 @@ export function AppointmentDetailModal({ cita, barbero, onClose }: AppointmentDe
                   ? `Marcar no llegó (pasaron los ${TOLERANCIA_MIN} min de tolerancia)`
                   : `Marcar no llegó (desde las ${horaNoLlego})`}
               </Button>
+              {!cita.grupoId && (
+                <Button variant="secondary" size="xs" className="w-full" disabled={cambiar.isPending} onClick={onMove}>
+                  Mover a otra hora o barbero
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 size="xs"
