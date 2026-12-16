@@ -48,9 +48,14 @@ function todas(): ReglaVigencia[] {
 
 const SIN_REGLA: ReglaComision = { tipo: "porcentaje", porcentaje: 0 };
 
+/** La regla vigente en esa fecha (hoy si no se dice), o nula si no hay. */
+export function reglaParaBarbero(itemId: string, barberoId: string, fecha = fechaEnCancun(new Date())): ReglaComision | null {
+  return reglaVigente(todas(), itemId, barberoId, fecha)?.regla ?? null;
+}
+
 /** La que se usa al cobrar hoy. Sin regla, $0 (la venta quedará por revisar). */
 export function comisionParaBarbero(itemId: string, barberoId: string): ReglaComision {
-  return reglaVigente(todas(), itemId, barberoId, fechaEnCancun(new Date()))?.regla ?? SIN_REGLA;
+  return reglaParaBarbero(itemId, barberoId) ?? SIN_REGLA;
 }
 
 /** Al dar de alta un servicio se crea su regla general desde hoy. */

@@ -1,10 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { lunesDe, type CambioEstadoCita, type NuevaCita } from "@mks/shared";
+import { lunesDe, type CambioEstadoCita, type MovimientoCita, type NuevaCita } from "@mks/shared";
 import { INICIO_KEY } from "@/features/pos/hooks/useBarberHome";
 import { obtenerCatalogo } from "@/services/catalogo.service";
 import {
   cambiarEstadoCita,
   crearCita,
+  moverCita,
   obtenerAgendaDia,
   obtenerAgendaSemana,
 } from "@/services/citas.service";
@@ -56,6 +57,10 @@ function useAgendaMutation<Variables, Result>(mutationFn: (variables: Variables)
 
 export function useCreateAppointment() {
   return useAgendaMutation((nueva: NuevaCita) => crearCita(nueva));
+}
+
+export function useMoveAppointment() {
+  return useAgendaMutation((movimiento: MovimientoCita) => moverCita(movimiento));
 }
 
 export function useChangeAppointmentStatus() {

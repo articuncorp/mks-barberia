@@ -68,4 +68,17 @@ export interface NuevaCita {
   estiloCorte: EstiloCorte;
 }
 
+/**
+ * El dueño mueve una cita a otra hora, otro día u otro barbero. Es la misma cita (no se crea
+ * otra); el "reprogramar" del bot, si se contrata, sí crea una nueva ligada a la original.
+ */
+export interface MovimientoCita {
+  citaId: string;
+  barberoId: string;
+  /** "2026-12-15". */
+  fecha: string;
+  /** "14:30". */
+  hora: string;
+}
+
 export type CambioEstadoCita = Extract<EstadoCita, "atendida" | "no_llego" | "cancelada">;

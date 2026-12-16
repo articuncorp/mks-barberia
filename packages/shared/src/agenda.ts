@@ -25,6 +25,11 @@ export function redondearDuracion(minutos: number): number {
   return Math.ceil(minutos / PASO_AGENDA_MIN) * PASO_AGENDA_MIN;
 }
 
+/** Minutos que dura una cita ya agendada; al moverla conserva su duración. */
+export function duracionDeCita(cita: { inicio: string; fin: string }): number {
+  return Math.round((new Date(cita.fin).getTime() - new Date(cita.inicio).getTime()) / 60_000);
+}
+
 export function apartaLugar(cita: Pick<CitaAgenda, "estado">): boolean {
   return ESTADOS_ACTIVOS.includes(cita.estado);
 }

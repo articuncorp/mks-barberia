@@ -2,8 +2,6 @@ import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { PosApp } from "@/features/pos/PosApp";
 
 // El panel del dueño se descarga aparte: la tablet no lo carga si nadie entra a él.
-const pendiente = () =>
-  import("@/features/admin/pages/PendingPage").then((m) => ({ Component: m.PendingPage }));
 
 export const routes: RouteObject[] = [
   { path: "/", element: <PosApp /> },
@@ -24,7 +22,6 @@ export const routes: RouteObject[] = [
         lazy: () =>
           import("@/features/admin/pages/ReportsPage").then((m) => ({ Component: m.ReportsPage })),
       },
-      // Se reemplazan por su página conforme se construyen.
       {
         path: "barberos",
         lazy: () =>
@@ -47,7 +44,11 @@ export const routes: RouteObject[] = [
         path: "horarios",
         lazy: () => import("@/features/admin/pages/SchedulesPage").then((m) => ({ Component: m.SchedulesPage })),
       },
-      { path: "ventas", lazy: pendiente },
+      {
+        path: "ventas",
+        lazy: () =>
+          import("@/features/admin/pages/SalesReviewPage").then((m) => ({ Component: m.SalesReviewPage })),
+      },
       { path: "*", element: <Navigate to="/admin" replace /> },
     ],
   },

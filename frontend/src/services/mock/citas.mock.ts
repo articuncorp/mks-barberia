@@ -1,6 +1,7 @@
 import {
   apartaLugar,
   deMinutos,
+  duracionDeCita,
   fechaEnCancun,
   horariosLibres,
   ocupadoEnAgenda,
@@ -19,6 +20,7 @@ import {
   type EstadoCita,
   type EstiloCorte,
   type ItemCatalogo,
+  type MovimientoCita,
   type NuevaCita,
 } from "@mks/shared";
 import { personalParaAgenda } from "./barberos.mock";
@@ -165,6 +167,33 @@ export async function crearCita(nueva: NuevaCita): Promise<CitaAgenda> {
     clienteTelefono: nueva.clienteTelefono || undefined,
   });
   citas.push(cita);
+  return { ...cita };
+}
+
+export async function moverCita({ citaId, barberoId, fecha, hora }: MovimientoCita): Promise<CitaAgenda> {
+  await esperarRed();
+  const cita = citas.find(({ id }) => id === citaId);
+  if (!cita) throw new Error("Cita no encontrada");
+  if (!apartaLugar(cita)) throw new Error("La cita ya está cerrada");
+  if (cita.grupoId) throw new Error("Las citas de Jueves de Amigos todavía no se mueven desde el panel");
+
+  const duracion = duracionDeCita(cita);
+  const agenda = agendaDe(fecha);
+  const barbero = agenda.barberos.find(({ id }) => id === barberoId);
+  const ahora = new Date();
+  const libres = horariosLibres({
+    turno: barbero?.turno ?? null,
+    sucursal: agenda.horarioSucursal,
+    // Su propio lugar no cuenta como ocupado: se puede recorrer unos minutos.
+    ocupado: ocupadoEnAgenda(agenda, barberoId, cita.id),
+    duracionMin: duracion,
+    desdeMinuto: fecha === fechaEnCancun(ahora) ? minutoDelDia(ahora.toISOString()) : 0,
+  });
+  if (fecha < fechaEnCancun(ahora) || !libres.includes(hora)) throw new Error("Ese horario ya no está libre");
+
+  cita.barberoId = barberoId;
+  cita.inicio = isoEnCancun(fecha, hora);
+  cita.fin = isoEnCancun(fecha, deMinutos(aMinutos(hora) + duracion));
   return { ...cita };
 }
 

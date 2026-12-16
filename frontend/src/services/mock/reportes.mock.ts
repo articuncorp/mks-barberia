@@ -8,11 +8,13 @@ import {
   type ReporteDueno,
 } from "@mks/shared";
 import { esperarRed } from "./red.mock";
+import { aportesDeVenta, ventasQueCuentan } from "./ventas.mock";
 
 /**
  * Hace de servidor mientras no existe la API. Se borra al conectar el backend.
  * Inventa un día de trabajo y lo repite por cada día del periodo que ya pasó (los días
  * futuros no tienen ventas). Así un rango en el futuro sirve para ver el reporte vacío.
+ * Encima suma las ventas guardadas (las de la tablet y las de Ventas); las anuladas no cuentan.
  */
 const BARBEROS: Pick<FilaReporteBarbero, "barberoId" | "nombre" | "esDueno">[] = [
   { barberoId: "carlos", nombre: "Carlos", esDueno: true },
@@ -54,14 +56,36 @@ export async function obtenerReporteDueno(periodo: Periodo): Promise<ReporteDuen
     };
   });
 
+  // Las ventas guardadas en el periodo, sin las anuladas.
+  const ventas = ventasQueCuentan(desde, hasta);
+  for (const venta of ventas) {
+    for (const aporte of aportesDeVenta(venta)) {
+      let fila = porBarbero.find(({ barberoId }) => barberoId === aporte.barberoId);
+      if (!fila) {
+        const barbero = BARBEROS.find(({ barberoId }) => barberoId === aporte.barberoId);
+        if (!barbero) continue;
+        fila = { ...barbero, servicios: 0, cobradoCentavos: 0, comisionCentavos: 0, propinasCentavos: 0 };
+        porBarbero.push(fila);
+      }
+      fila.servicios += aporte.servicios;
+      fila.cobradoCentavos += aporte.cobradoCentavos;
+      fila.comisionCentavos += aporte.comisionCentavos;
+      fila.propinasCentavos += aporte.propinasCentavos;
+    }
+  }
+  porBarbero.sort((a, b) => BARBEROS.findIndex(({ barberoId }) => barberoId === a.barberoId) - BARBEROS.findIndex(({ barberoId }) => barberoId === b.barberoId));
+
   const sumar = (campo: "cobradoCentavos" | "comisionCentavos" | "propinasCentavos") =>
     porBarbero.reduce((total, fila) => total + fila[campo], 0);
   const cobradoCentavos = sumar("cobradoCentavos");
 
   // Lo que sobra por redondeo se le suma al efectivo para que la suma cuadre.
-  const porMetodo = dias === 0 ? [] : METODOS_PAGO.map((metodo) => ({
+  const cobradoInventado = cobradoCentavos - ventas.reduce((total, venta) => total + venta.subtotalCentavos, 0);
+  const porMetodo = dias === 0 && ventas.length === 0 ? [] : METODOS_PAGO.map((metodo) => ({
     metodo,
-    cobradoCentavos: Math.round(cobradoCentavos * REPARTO_METODOS[metodo]),
+    cobradoCentavos:
+      Math.round(cobradoInventado * REPARTO_METODOS[metodo]) +
+      ventas.filter((venta) => venta.metodoPago === metodo).reduce((total, venta) => total + venta.subtotalCentavos, 0),
   }));
   const diferencia = cobradoCentavos - porMetodo.reduce((total, fila) => total + fila.cobradoCentavos, 0);
   if (porMetodo[0]) porMetodo[0].cobradoCentavos += diferencia;
@@ -74,6 +98,16 @@ export async function obtenerReporteDueno(periodo: Periodo): Promise<ReporteDuen
     propinasCentavos: sumar("propinasCentavos"),
     porBarbero,
     porMetodo,
-    masVendidos: dias === 0 ? [] : MAS_VENDIDOS_DEL_DIA.map((fila) => ({ ...fila, ventas: fila.ventas * dias })),
+    masVendidos: masVendidos(dias, ventas),
   };
+}
+
+function masVendidos(dias: number, ventas: ReturnType<typeof ventasQueCuentan>): ReporteDueno["masVendidos"] {
+  const filas = dias === 0 ? [] : MAS_VENDIDOS_DEL_DIA.map((fila) => ({ ...fila, ventas: fila.ventas * dias }));
+  for (const linea of ventas.flatMap(({ lineas }) => lineas)) {
+    const fila = filas.find(({ itemId }) => itemId === linea.itemId);
+    if (fila) fila.ventas += 1;
+    else filas.push({ itemId: linea.itemId, nombre: linea.nombre, ventas: 1 });
+  }
+  return filas.sort((a, b) => b.ventas - a.ventas);
 }

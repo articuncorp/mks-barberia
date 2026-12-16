@@ -3,6 +3,7 @@
 export {
   cambiarEstadoCita,
   crearCita,
+  moverCita,
   obtenerAgendaDia,
   obtenerAgendaSemana,
   obtenerCitasDeHoy,
