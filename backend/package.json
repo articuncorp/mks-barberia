@@ -2,5 +2,14 @@
   "name": "backend",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "dbmate": "^2.39.0"
+  },
+  "scripts": {
+  "db:up": "dbmate --wait up",
+  "db:down": "dbmate down",
+  "db:new": "dbmate new",
+  "db:status": "dbmate status"
+}
 }
