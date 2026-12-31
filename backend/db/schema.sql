@@ -15,9 +15,38 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
+--
+-- Name: btree_gist; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION btree_gist; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION btree_gist IS 'support for indexing common datatypes in GiST';
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
+
+--
+-- Name: citas_prueba; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.citas_prueba (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    barbero_id uuid NOT NULL,
+    inicio timestamp with time zone NOT NULL,
+    fin timestamp with time zone NOT NULL,
+    estado text DEFAULT 'pendiente'::text NOT NULL,
+    CONSTRAINT citas_prueba_estado_check CHECK ((estado = ANY (ARRAY['pendiente'::text, 'confirmada'::text, 'atendida'::text, 'no_llego'::text, 'cancelada'::text, 'reprogramada'::text]))),
+    CONSTRAINT citas_prueba_fin_despues CHECK ((fin > inicio))
+);
+
 
 --
 -- Name: schema_migrations; Type: TABLE; Schema: public; Owner: -
@@ -26,6 +55,22 @@ SET default_table_access_method = heap;
 CREATE TABLE public.schema_migrations (
     version character varying NOT NULL
 );
+
+
+--
+-- Name: citas_prueba citas_prueba_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.citas_prueba
+    ADD CONSTRAINT citas_prueba_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: citas_prueba citas_prueba_sin_traslape; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.citas_prueba
+    ADD CONSTRAINT citas_prueba_sin_traslape EXCLUDE USING gist (barbero_id WITH =, tstzrange(inicio, fin, '[)'::text) WITH &&) WHERE ((estado = ANY (ARRAY['pendiente'::text, 'confirmada'::text])));
 
 
 --

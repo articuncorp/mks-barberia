@@ -3,13 +3,28 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "devDependencies": {
-    "dbmate": "^2.39.0"
-  },
   "scripts": {
-  "db:up": "dbmate --wait up",
-  "db:down": "dbmate down",
-  "db:new": "dbmate new",
-  "db:status": "dbmate status"
-}
+    "dev": "tsx watch src/server.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "db:up": "dbmate --wait up",
+    "db:down": "dbmate down",
+    "db:new": "dbmate new",
+    "db:status": "dbmate status"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/supertest": "^7.2.1",
+    "dbmate": "^2.39.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
 }
