@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: mks-postgres
+    environment:
+      POSTGRES_USER: mks
+      POSTGRES_PASSWORD: mks_local
+      POSTGRES_DB: mks_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - mks_pgdata:/var/lib/postgresql/data
+
+volumes:
+  mks_pgdata:
